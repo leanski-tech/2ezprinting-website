@@ -1,0 +1,363 @@
+{
+  "startUrl": "https://www.2ezdtf.com/",
+  "fetchedAt": "2026-08-13T02:53:35.428Z",
+  "pages": [
+    {
+      "url": "https://www.2ezdtf.com/",
+      "finalUrl": "https://www.2ezdtf.com/",
+      "path": "index.html",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 80256,
+      "kind": "page"
+    },
+    {
+      "url": "https://www.2ezdtf.com/dtf-transfers.html",
+      "finalUrl": "https://www.2ezdtf.com/dtf-transfers.html",
+      "path": "dtf-transfers.html",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 29364,
+      "kind": "page"
+    },
+    {
+      "url": "https://www.2ezdtf.com/gang-sheets.html",
+      "finalUrl": "https://www.2ezdtf.com/gang-sheets.html",
+      "path": "gang-sheets.html",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 29848,
+      "kind": "page"
+    },
+    {
+      "url": "https://www.2ezdtf.com/custom-heat-transfers.html",
+      "finalUrl": "https://www.2ezdtf.com/custom-heat-transfers.html",
+      "path": "custom-heat-transfers.html",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 27524,
+      "kind": "page"
+    },
+    {
+      "url": "https://www.2ezdtf.com/wholesale-dtf-transfers.html",
+      "finalUrl": "https://www.2ezdtf.com/wholesale-dtf-transfers.html",
+      "path": "wholesale-dtf-transfers.html",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 26498,
+      "kind": "page"
+    },
+    {
+      "url": "https://www.2ezdtf.com/gang-sheet-builder.html",
+      "finalUrl": "https://www.2ezdtf.com/gang-sheet-builder.html",
+      "path": "gang-sheet-builder.html",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 38791,
+      "kind": "page"
+    },
+    {
+      "url": "https://www.2ezdtf.com/how-to-apply-dtf-transfers.html",
+      "finalUrl": "https://www.2ezdtf.com/how-to-apply-dtf-transfers.html",
+      "path": "how-to-apply-dtf-transfers.html",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 25360,
+      "kind": "page"
+    },
+    {
+      "url": "https://www.2ezdtf.com/dtf-vs-screen-printing.html",
+      "finalUrl": "https://www.2ezdtf.com/dtf-vs-screen-printing.html",
+      "path": "dtf-vs-screen-printing.html",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 24996,
+      "kind": "page"
+    },
+    {
+      "url": "https://www.2ezdtf.com/how-to-build-a-dtf-gang-sheet.html",
+      "finalUrl": "https://www.2ezdtf.com/how-to-build-a-dtf-gang-sheet.html",
+      "path": "how-to-build-a-dtf-gang-sheet.html",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 25608,
+      "kind": "page"
+    },
+    {
+      "url": "https://www.2ezdtf.com/index.html",
+      "finalUrl": "https://www.2ezdtf.com/index.html",
+      "path": "index.html",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 80256,
+      "kind": "page"
+    },
+    {
+      "url": "https://www.2ezdtf.com/upload-print-ready-files.html",
+      "finalUrl": "https://www.2ezdtf.com/upload-print-ready-files.html",
+      "path": "upload-print-ready-files.html",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 35945,
+      "kind": "page"
+    },
+    {
+      "url": "https://www.2ezdtf.com/pay-gang-sheet",
+      "finalUrl": "https://www.2ezdtf.com/pay-gang-sheet",
+      "path": "pay-gang-sheet/index.html",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 440,
+      "kind": "page"
+    }
+  ],
+  "assets": [
+    {
+      "url": "https://www.2ezdtf.com/assets/finished-black-jacket-dtf-thumb.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/finished-black-jacket-dtf-thumb.webp",
+      "path": "assets/finished-black-jacket-dtf-thumb.webp",
+      "contentType": "image/webp",
+      "bytes": 99590,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/2ez-logo-new.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/2ez-logo-new.webp",
+      "path": "assets/2ez-logo-new.webp",
+      "contentType": "image/webp",
+      "bytes": 98772,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/finished-black-jacket-dtf.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/finished-black-jacket-dtf.webp",
+      "path": "assets/finished-black-jacket-dtf.webp",
+      "contentType": "image/webp",
+      "bytes": 172402,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/job-str8clean-shirts.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/job-str8clean-shirts.webp",
+      "path": "assets/job-str8clean-shirts.webp",
+      "contentType": "image/webp",
+      "bytes": 147620,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/job-hi-vis-hats.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/job-hi-vis-hats.webp",
+      "path": "assets/job-hi-vis-hats.webp",
+      "contentType": "image/webp",
+      "bytes": 97196,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/job-printer-circles.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/job-printer-circles.webp",
+      "path": "assets/job-printer-circles.webp",
+      "contentType": "image/webp",
+      "bytes": 86532,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/dtf-gallery-field.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/dtf-gallery-field.webp",
+      "path": "assets/dtf-gallery-field.webp",
+      "contentType": "image/webp",
+      "bytes": 131356,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/job-motorcycle-shirts.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/job-motorcycle-shirts.webp",
+      "path": "assets/job-motorcycle-shirts.webp",
+      "contentType": "image/webp",
+      "bytes": 157486,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/job-orange-team-shirts.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/job-orange-team-shirts.webp",
+      "path": "assets/job-orange-team-shirts.webp",
+      "contentType": "image/webp",
+      "bytes": 107814,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/dtf-gallery-custom-creations.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/dtf-gallery-custom-creations.webp",
+      "path": "assets/dtf-gallery-custom-creations.webp",
+      "contentType": "image/webp",
+      "bytes": 133650,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/dtf-gallery-studio.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/dtf-gallery-studio.webp",
+      "path": "assets/dtf-gallery-studio.webp",
+      "contentType": "image/webp",
+      "bytes": 161072,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/finished-black-hoodie-dtf.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/finished-black-hoodie-dtf.webp",
+      "path": "assets/finished-black-hoodie-dtf.webp",
+      "contentType": "image/webp",
+      "bytes": 104846,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/job-no-joke-shirts.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/job-no-joke-shirts.webp",
+      "path": "assets/job-no-joke-shirts.webp",
+      "contentType": "image/webp",
+      "bytes": 59114,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/2ez-printing-logo-footer.png",
+      "finalUrl": "https://www.2ezdtf.com/assets/2ez-printing-logo-footer.png",
+      "path": "assets/2ez-printing-logo-footer.png",
+      "contentType": "image/png",
+      "bytes": 70325,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/job-str8clean-shirts-thumb.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/job-str8clean-shirts-thumb.webp",
+      "path": "assets/job-str8clean-shirts-thumb.webp",
+      "contentType": "image/webp",
+      "bytes": 32834,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/job-hi-vis-hats-thumb.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/job-hi-vis-hats-thumb.webp",
+      "path": "assets/job-hi-vis-hats-thumb.webp",
+      "contentType": "image/webp",
+      "bytes": 25118,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/job-printer-circles-thumb.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/job-printer-circles-thumb.webp",
+      "path": "assets/job-printer-circles-thumb.webp",
+      "contentType": "image/webp",
+      "bytes": 28000,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/dtf-gallery-field-thumb.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/dtf-gallery-field-thumb.webp",
+      "path": "assets/dtf-gallery-field-thumb.webp",
+      "contentType": "image/webp",
+      "bytes": 50024,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/job-motorcycle-shirts-thumb.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/job-motorcycle-shirts-thumb.webp",
+      "path": "assets/job-motorcycle-shirts-thumb.webp",
+      "contentType": "image/webp",
+      "bytes": 54426,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/job-orange-team-shirts-thumb.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/job-orange-team-shirts-thumb.webp",
+      "path": "assets/job-orange-team-shirts-thumb.webp",
+      "contentType": "image/webp",
+      "bytes": 32612,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/dtf-gallery-custom-creations-thumb.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/dtf-gallery-custom-creations-thumb.webp",
+      "path": "assets/dtf-gallery-custom-creations-thumb.webp",
+      "contentType": "image/webp",
+      "bytes": 52974,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/dtf-gallery-studio-thumb.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/dtf-gallery-studio-thumb.webp",
+      "path": "assets/dtf-gallery-studio-thumb.webp",
+      "contentType": "image/webp",
+      "bytes": 60792,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/finished-black-hoodie-dtf-thumb.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/finished-black-hoodie-dtf-thumb.webp",
+      "path": "assets/finished-black-hoodie-dtf-thumb.webp",
+      "contentType": "image/webp",
+      "bytes": 44428,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/job-no-joke-shirts-thumb.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/job-no-joke-shirts-thumb.webp",
+      "path": "assets/job-no-joke-shirts-thumb.webp",
+      "contentType": "image/webp",
+      "bytes": 19484,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/2ez-design.css",
+      "finalUrl": "https://www.2ezdtf.com/assets/2ez-design.css",
+      "path": "assets/2ez-design.css",
+      "contentType": "text/css; charset=utf-8",
+      "bytes": 27012,
+      "kind": "asset"
+    },
+    {
+      "url": "https://www.2ezdtf.com/assets/job-printer-decals.webp",
+      "finalUrl": "https://www.2ezdtf.com/assets/job-printer-decals.webp",
+      "path": "assets/job-printer-decals.webp",
+      "contentType": "image/webp",
+      "bytes": 54472,
+      "kind": "asset"
+    }
+  ],
+  "external": [
+    {
+      "url": "https://fonts.googleapis.com/"
+    },
+    {
+      "url": "https://fonts.gstatic.com/"
+    },
+    {
+      "url": "https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+    },
+    {
+      "url": "https://www.instagram.com/2ezprinting/"
+    },
+    {
+      "url": "https://www.facebook.com/2EZDTFTransfers"
+    },
+    {
+      "url": "https://www.tiktok.com/@2ezprinting"
+    },
+    {
+      "url": "https://www.google.com/search?q=2+EZ+Printing+Johnston+RI"
+    },
+    {
+      "url": "https://maps.google.com/?q=767+Hartford+Avenue+Johnston+RI+02919"
+    },
+    {
+      "url": "https://designer.antigro.com/en/init/magikinktransfers-dtftransfer-custom"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ZWuR9ujsCWk"
+    },
+    {
+      "url": "https://form.jotform.com/232633564794162"
+    },
+    {
+      "url": "https://cdn.jotfor.ms/s/umd/latest/for-form-embed-handler.min.js"
+    },
+    {
+      "url": "https://pci.jotform.com/jsform/232328050999160"
+    },
+    {
+      "url": "https://form.jotform.com/232328050999160"
+    }
+  ],
+  "failed": [
+    {
+      "url": "https://www.2ezdtf.com/%23n",
+      "kind": "page",
+      "error": "404 Not Found"
+    }
+  ]
+}
