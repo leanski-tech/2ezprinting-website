@@ -1,0 +1,6 @@
+{
+  "outputDirectory": ".",
+  "functions": {
+    "api/chat-2ez/message.js": { "maxDuration": 30 }
+  }
+}

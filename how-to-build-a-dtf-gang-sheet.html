@@ -304,7 +304,7 @@ async function sendChat() {
   const botDiv = appendMsg('bot', '', true);
 
   try {
-    const res = await fetch('https://leanskee-marketing.replit.app/api/chat-2ez/message', {
+    const res = await fetch('/api/chat-2ez/message', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: msg, history: chatHistory })
