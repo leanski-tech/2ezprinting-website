@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2EZ Printing - Customer Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@700;800;900&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Manrope", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #F8F4EB; color: #0A0A0A; line-height: 1.45; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+
+  /* brand bar */
+  header.top { background: #0A0A0A; color: #F8F4EB; }
+  .brandbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { height: 40px; width: auto; display: block; }
+  .wordmark { font-family: "Anton", sans-serif; font-size: 26px; letter-spacing: 0.03em; color: #fff; text-transform: uppercase; line-height: 1; }
+  .brandmeta { font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #F8F4EB; }
+  .livedot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #D4FF00; margin-right: 8px; vertical-align: 1px; }
+
+  /* title block */
+  .titleblock { border-bottom: 2px solid #0A0A0A; }
+  .titleblock .wrap { padding-top: 26px; padding-bottom: 22px; }
+  .eyebrow { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #D93A07; margin-bottom: 8px; }
+  .pagetitle { font-family: "Anton", sans-serif; font-size: clamp(42px, 8vw, 72px); line-height: 0.95; text-transform: uppercase; color: #0A0A0A; }
+  .lede { font-size: 15px; color: #6B6256; margin-top: 10px; max-width: 640px; font-weight: 500; }
+
+  .card { background: #fff; border: 2px solid #0A0A0A; border-radius: 0; box-shadow: 6px 6px 0 #0A0A0A; padding: 18px; margin-top: 22px; }
+  .spec { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #6B6256; margin-bottom: 6px; }
+  .spec b { color: #FF4D14; font-weight: 700; }
+  .card h2 { font-family: "Archivo", sans-serif; font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.01em; margin-bottom: 14px; color: #0A0A0A; }
+  label { display: block; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px; color: #0A0A0A; }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="url"], select, textarea {
+    width: 100%; padding: 10px; border: 2px solid #0A0A0A; border-radius: 0; font-family: "Manrope", sans-serif; font-size: 14px; background: #fff; color: #0A0A0A;
+  }
+  input:focus, select:focus, textarea:focus { outline: 3px solid #FF4D14; outline-offset: 0; }
+  textarea { resize: vertical; min-height: 56px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .grid, .grid3 { grid-template-columns: 1fr; } }
+  .btn { display: inline-block; border: 2px solid #0A0A0A; border-radius: 0; box-shadow: 3px 3px 0 #0A0A0A; padding: 10px 18px; font-family: "Archivo", sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; cursor: pointer; background: #FF4D14; color: #fff; transition: background 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease; }
+  .btn:hover { background: #D93A07; }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #0A0A0A; }
+  .btn.secondary { background: #0A0A0A; color: #F8F4EB; }
+  .btn.secondary:hover { background: #FF4D14; color: #fff; }
+  .btn.small { padding: 6px 10px; font-size: 12px; box-shadow: 2px 2px 0 #0A0A0A; }
+  .btn.danger { background: #fff; color: #B3261E; border-color: #B3261E; box-shadow: 2px 2px 0 #B3261E; }
+  .btn.danger:hover { background: #B3261E; color: #fff; }
+  .btn.danger:active { box-shadow: 0 0 0 #B3261E; }
+  .btn:disabled { background: #E8E1D3; color: #6B6256; border-color: #6B6256; box-shadow: none; cursor: not-allowed; transform: none; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+  @media (max-width: 640px) { .stats { grid-template-columns: 1fr; } }
+  .stat { background: #fff; border: 2px solid #0A0A0A; border-radius: 0; box-shadow: 5px 5px 0 #0A0A0A; padding: 16px; text-align: center; }
+  .stat .num { font-family: "Anton", sans-serif; font-size: 36px; line-height: 1; color: #0A0A0A; }
+  .stat .lbl { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6256; margin-top: 6px; }
+  .toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 640px) { .toolbar { grid-template-columns: 1fr; } }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #E8E1D3; vertical-align: top; }
+  th { background: #0A0A0A; font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #F8F4EB; white-space: nowrap; border-bottom: 2px solid #0A0A0A; }
+  tbody tr:hover { background: #F8F4EB; }
+  td strong { font-family: "Archivo", sans-serif; font-weight: 700; }
+  td .sub { color: #6B6256; font-size: 12.5px; }
+  .toggle { position: relative; display: inline-block; width: 46px; height: 26px; flex: none; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background: #E8E1D3; border: 2px solid #0A0A0A; border-radius: 0; transition: 0.2s; }
+  .slider:before { content: ""; position: absolute; height: 18px; width: 18px; left: 2px; top: 2px; background: #0A0A0A; border-radius: 0; transition: 0.2s; }
+  .toggle input:checked + .slider { background: #FF4D14; }
+  .toggle input:checked + .slider:before { transform: translateX(20px); }
+  .reviewcell { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .hint { font-size: 13.5px; font-weight: 600; color: #0A0A0A; background: #F1ECE3; border: 2px solid #0A0A0A; border-left: 8px solid #FF4D14; border-radius: 0; padding: 10px 12px; margin-bottom: 14px; }
+  .rowactions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* password gate */
+  .gate { position: fixed; inset: 0; z-index: 50; background: #0A0A0A; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+  .gatecard { background: #F8F4EB; border: 2px solid #0A0A0A; box-shadow: 8px 8px 0 #FF4D14; padding: 32px 28px; max-width: 420px; width: 100%; text-align: center; }
+  .gatecard h1 { font-family: "Anton", sans-serif; font-size: 36px; text-transform: uppercase; line-height: 1; color: #0A0A0A; margin-bottom: 8px; }
+  .gatecard p { font-size: 14px; color: #6B6256; margin-bottom: 18px; font-weight: 500; }
+  .gatecard .err { color: #B3261E; font-size: 13.5px; font-weight: 700; margin-top: 10px; min-height: 18px; }
+
+  .hidden { display: none !important; }
+  .mt { margin-top: 12px; }
+  .actions-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  .empty { text-align: center; color: #6B6256; padding: 24px 0; font-size: 14px; font-weight: 600; }
+  .filelbl { display: inline-block; }
+  input[type="file"] { font-size: 13px; font-family: "Manrope", sans-serif; }
+  .showing { font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6256; margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<!-- Password gate -->
+<div id="gate" class="gate">
+  <div class="gatecard">
+  <div class="eyebrow">2EZ Printing &#9733; Johnston, RI</div>
+  <h1>Customer Book</h1>
+  <p>Real Shop. Real People. Enter the password to open the book.</p>
+  <form id="gateForm">
+    <label for="gatePass" style="text-align:left;">Password</label>
+    <input type="password" id="gatePass" autocomplete="current-password">
+    <div class="mt"><button type="submit" class="btn" style="width:100%;">Open Customer Book</button></div>
+    <div class="err" id="gateErr"></div>
+  </form>
+  </div>
+</div>
+
+<!-- Main app -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="wrap brandbar">
+      <div class="brand">
+        <img class="logo" src="https://www.2ezdtf.com/assets/2ez-logo-new.webp" alt="2EZ Printing" onerror="this.style.display='none'">
+        <span class="wordmark">2EZ Printing</span>
+      </div>
+      <div class="brandmeta"><span class="livedot"></span>(401) 688-9989 &#9733; Johnston, RI</div>
+    </div>
+  </header>
+  <div class="titleblock">
+    <div class="wrap">
+      <div class="eyebrow">Customer Book / Spec Sheet 01 &#9733; Real Shop. Real People.</div>
+      <h1 class="pagetitle">Customer Book</h1>
+      <p class="lede">Add and manage past and new customers, track review asks, and keep the list in one place.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- Settings -->
+    <section class="card">
+      <div class="spec"><b>No. 01</b> / Review Links</div>
+      <h2>Review Settings</h2>
+      <div class="grid">
+        <div>
+          <label for="googleLink">Google Review Link</label>
+          <input type="url" id="googleLink" placeholder="https://g.page/...">
+        </div>
+        <div>
+          <label for="facebookLink">Facebook Review Link</label>
+          <input type="url" id="facebookLink" placeholder="https://www.facebook.com/...">
+        </div>
+      </div>
+      <div class="actions-row">
+        <button class="btn" id="saveSettingsBtn" type="button">Save Review Links</button>
+        <span id="settingsSaved" class="sub" style="align-self:center; font-size:13px; color:#D93A07;"></span>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Total Customers</div></div>
+      <div class="stat"><div class="num" id="statMonth">0</div><div class="lbl">Added This Month</div></div>
+      <div class="stat"><div class="num" id="statEmail">0</div><div class="lbl">Have Email</div></div>
+    </div>
+
+    <!-- Add customer -->
+    <section class="card">
+      <div class="spec"><b>No. 02</b> / Add Customer</div>
+      <h2>Add Customer</h2>
+      <form id="addForm">
+        <div class="grid">
+          <div>
+            <label for="fName">Full Name *</label>
+            <input type="text" id="fName" placeholder="e.g. Sarah Johnson" required>
+          </div>
+          <div>
+            <label for="fEmail">Email</label>
+            <input type="email" id="fEmail" placeholder="sarah@example.com">
+          </div>
+          <div>
+            <label for="fPhone">Phone</label>
+            <input type="tel" id="fPhone" placeholder="(401) 555-0100">
+          </div>
+          <div>
+            <label for="fOrderType">Order Type</label>
+            <select id="fOrderType">
+              <option value="">Select order type...</option>
+              <option>DTF Transfers</option>
+              <option>Gang Sheets</option>
+              <option>Apparel Printing</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="fType">Customer Type</label>
+            <select id="fType">
+              <option>New Customer</option>
+              <option>Repeat</option>
+            </select>
+          </div>
+          <div>
+            <label for="fNotes">Notes</label>
+            <textarea id="fNotes" placeholder="Order details, follow-up needed, referral source..."></textarea>
+          </div>
+        </div>
+        <div class="actions-row">
+          <button type="submit" class="btn">+ Add Customer</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Bulk import -->
+    <section class="card">
+      <div class="spec"><b>No. 02</b> / Bulk Import</div>
+      <h2>Bulk Import Contacts</h2>
+      <p style="font-size:13.5px; color:#5b6675; margin-bottom:10px;">Paste CSV rows or pick a .csv file. Use the same columns as the export: name, email, phone, order_type, type, notes, added, review_sent. A header row is fine, it will be skipped.</p>
+      <label for="importText">Paste CSV</label>
+      <textarea id="importText" placeholder="Jane Doe,jane@example.com,401-555-0100,Gang Sheets,New Customer,,2026-11-01,no"></textarea>
+      <div class="actions-row">
+        <button class="btn secondary" id="importTextBtn" type="button">Import Pasted CSV</button>
+        <span class="filelbl"><input type="file" id="importFile" accept=".csv,text/csv"></span>
+        <span id="importMsg" style="align-self:center; font-size:13px; color:#D93A07;"></span>
+      </div>
+    </section>
+
+    <!-- Customer list -->
+    <section class="card">
+      <div class="spec"><b>No. 03</b> / The Book</div>
+      <h2>Customer List</h2>
+      <div id="reviewHint" class="hint hidden">Add both the Google and Facebook review links in Review Settings above to turn on the &#8220;Send review ask&#8221; buttons.</div>
+      <div class="toolbar">
+        <div>
+          <label for="searchBox">Search</label>
+          <input type="text" id="searchBox" placeholder="Search by name, email, phone...">
+        </div>
+        <div>
+          <label for="filterOrder">All Orders</label>
+          <select id="filterOrder">
+            <option value="">All Orders</option>
+            <option>DTF Transfers</option>
+            <option>Gang Sheets</option>
+            <option>Apparel Printing</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterType">All Types</label>
+          <select id="filterType">
+            <option value="">All Types</option>
+            <option>New Customer</option>
+            <option>Repeat</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions-row" style="margin: 0 0 12px 0;">
+        <button class="btn secondary" id="exportBtn" type="button">Export CSV</button>
+        <button class="btn secondary" id="clearBtn" type="button">Clear All</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Order Type</th><th>Type</th><th>Notes</th><th>Added</th><th>Review</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="custBody"></tbody>
+        </table>
+        <div id="emptyMsg" class="empty hidden">No customers match. Add one above or clear the search and filters.</div>
+      </div>
+      <div class="showing" id="showingCount"></div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   PAGE PASSWORD - the live password for this page is set below.
+   PAGE_PASSWORD is a light gate for a small internal page.
+   It keeps casual visitors out, but it is NOT strong security:
+   anyone who views the page source can find it. Do not store
+   anything sensitive beyond a customer contact list here.
+   ============================================================ */
+var PAGE_PASSWORD = "2EZpress401";
+
+var LS_CUSTOMERS = "ez2_customers_v1";
+var LS_SETTINGS  = "ez2_settings_v1";
+var SS_UNLOCKED  = "ez2_unlocked_v1";
+
+/* Seed data: the 16 customers from the current Netlify page.
+   Used only on first run, when localStorage is still empty. */
+var SEED_CUSTOMERS = [
+  { name: "Will West",         email: "westlogistics2321@gmail.com",   phone: "401-952-9430", orderType: "",                type: "New Customer", notes: "", added: "2026-08-21", reviewSent: true },
+  { name: "Marquis",           email: "marquismma@gmail.com",          phone: "401-368-3684", orderType: "",                type: "New Customer", notes: "", added: "2026-08-21", reviewSent: true },
+  { name: "Justin",            email: "iknowjustincase@gmail.com",     phone: "",             orderType: "",                type: "New Customer", notes: "", added: "2026-08-21", reviewSent: true },
+  { name: "Erika",             email: "feliz.erika@yahoo.com",         phone: "978-408-9139", orderType: "DTF Transfers",   type: "New Customer", notes: "", added: "2026-08-21", reviewSent: true },
+  { name: "Giovanni Pena",     email: "benflip16@icloud.com",          phone: "",             orderType: "Other",           type: "New Customer", notes: "", added: "2026-05-28", reviewSent: true },
+  { name: "Anthony Sanders",   email: "asand71@msn.com",               phone: "",             orderType: "DTF Transfers",   type: "New Customer", notes: "", added: "2026-05-28", reviewSent: true },
+  { name: "Ladyruck",          email: "ladyruck@gmail.com",            phone: "",             orderType: "Gang Sheets",     type: "New Customer", notes: "", added: "2026-05-28", reviewSent: true },
+  { name: "Ashley Ottaviano",  email: "ashley.srpe@gmail.com",         phone: "",             orderType: "Gang Sheets",     type: "New Customer", notes: "", added: "2026-05-28", reviewSent: true },
+  { name: "Myles Wilson",      email: "myleswilson0579@gmail.com",     phone: "",             orderType: "DTF Transfers",   type: "New Customer", notes: "", added: "2026-05-28", reviewSent: true },
+  { name: "Sasha Wasserman",   email: "insuredwithsasha@gmail.com",    phone: "401-965-3806", orderType: "Apparel Printing", type: "New Customer", notes: "", added: "2026-05-28", reviewSent: true },
+  { name: "JJuan Wilson",      email: "jjuan@jjuanthebrand.com",       phone: "401-288-1662", orderType: "Other",           type: "New Customer", notes: "", added: "2026-05-28", reviewSent: true },
+  { name: "janice Falconer",   email: "info@serenrealty.com",          phone: "401-864922",   orderType: "Apparel Printing", type: "New Customer", notes: "", added: "2026-05-28", reviewSent: true },
+  { name: "Gary",              email: "gary@hallofgrafx.com",          phone: "401-444-0844", orderType: "Gang Sheets",     type: "New Customer", notes: "", added: "2026-05-28", reviewSent: true },
+  { name: "Big biz",           email: "xbox1djbiggbizz401@gmail.com",  phone: "401-699-6923", orderType: "Gang Sheets",     type: "New Customer", notes: "", added: "2026-05-28", reviewSent: true },
+  { name: "Dennis",            email: "roc.solid.apparei25@gmail.com", phone: "401-300-1796", orderType: "Gang Sheets",     type: "New Customer", notes: "", added: "2026-05-28", reviewSent: true },
+  { name: "anthony momplaisir", email: "2ezdtf@gmail.com",             phone: "4016889989",   orderType: "Gang Sheets",     type: "New Customer", notes: "", added: "2026-05-27", reviewSent: true }
+];
+
+var customers = [];
+var settings = { googleLink: "", facebookLink: "" };
+
+/* ---------- storage ---------- */
+function loadData() {
+  try {
+    var raw = localStorage.getItem(LS_CUSTOMERS);
+    if (raw) {
+      customers = JSON.parse(raw) || [];
+    } else {
+      customers = SEED_CUSTOMERS.slice();
+      saveCustomers();
+    }
+  } catch (e) {
+    customers = SEED_CUSTOMERS.slice();
+  }
+  try {
+    var sraw = localStorage.getItem(LS_SETTINGS);
+    if (sraw) { settings = JSON.parse(sraw) || settings; }
+  } catch (e) { /* keep defaults */ }
+}
+function saveCustomers() {
+  try { localStorage.setItem(LS_CUSTOMERS, JSON.stringify(customers)); } catch (e) { /* storage full or blocked */ }
+}
+function saveSettings() {
+  try { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); } catch (e) { /* ignore */ }
+}
+
+/* ---------- helpers ---------- */
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function todayISO() {
+  var d = new Date();
+  var m = String(d.getMonth() + 1).padStart(2, "0");
+  var day = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+function fmtDate(iso) {
+  if (!iso) return "&#8212;";
+  var parts = String(iso).split("-");
+  if (parts.length !== 3) return esc(iso);
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var mi = parseInt(parts[1], 10) - 1;
+  return months[mi] + " " + parseInt(parts[2], 10) + ", " + parts[0];
+}
+function normalizeType(t) {
+  t = String(t || "").trim();
+  if (/^new/i.test(t)) return "New Customer";
+  if (/^repeat/i.test(t)) return "Repeat";
+  return t || "New Customer";
+}
+function bothLinksSet() {
+  return settings.googleLink.trim() !== "" && settings.facebookLink.trim() !== "";
+}
+
+/* ---------- stats ---------- */
+function renderStats() {
+  var now = new Date();
+  var ym = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+  var monthCount = 0, emailCount = 0;
+  customers.forEach(function (c) {
+    if (c.added && String(c.added).indexOf(ym) === 0) monthCount++;
+    if (c.email && c.email.trim() !== "") emailCount++;
+  });
+  document.getElementById("statTotal").textContent = customers.length;
+  document.getElementById("statMonth").textContent = monthCount;
+  document.getElementById("statEmail").textContent = emailCount;
+}
+
+/* ---------- table ---------- */
+function getFiltered() {
+  var q = document.getElementById("searchBox").value.trim().toLowerCase();
+  var fo = document.getElementById("filterOrder").value;
+  var ft = document.getElementById("filterType").value;
+  return customers.map(function (c, i) { return { c: c, idx: i }; }).filter(function (row) {
+    var c = row.c;
+    if (fo && c.orderType !== fo) return false;
+    if (ft && c.type !== ft) return false;
+    if (q) {
+      var hay = (c.name + " " + c.email + " " + c.phone).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+
+function reviewAskHref(c) {
+  var first = (c.name || "there").split(" ")[0];
+  var subject = "Thank you from 2EZ Printing";
+  var body =
+    "Hi " + first + ",\n\n" +
+    "Thank you for printing with 2EZ Printing. We appreciate your business.\n\n" +
+    "If you were happy with your order, a short review really helps a small shop like ours. You can leave one here:\n\n" +
+    "Google: " + settings.googleLink.trim() + "\n" +
+    "Facebook: " + settings.facebookLink.trim() + "\n\n" +
+    "Thank you again, and let us know when you are ready for your next run.\n\n" +
+    "2EZ Printing";
+  return "mailto:" + encodeURIComponent(c.email || "") +
+         "?subject=" + encodeURIComponent(subject) +
+         "&body=" + encodeURIComponent(body);
+}
+
+function renderTable() {
+  var rows = getFiltered();
+  var body = document.getElementById("custBody");
+  var canAsk = bothLinksSet();
+  var html = "";
+  rows.forEach(function (row, n) {
+    var c = row.c;
+    var askBtn;
+    if (!c.email) {
+      askBtn = '<button class="btn small" disabled title="No email on file">Send review ask</button>';
+    } else if (!canAsk) {
+      askBtn = '<button class="btn small" disabled title="Add both review links in Review Settings first">Send review ask</button>';
+    } else {
+      askBtn = '<a class="btn small" href="' + esc(reviewAskHref(c)) + '">Send review ask</a>';
+    }
+    html += "<tr>" +
+      "<td>" + (n + 1) + "</td>" +
+      "<td><strong>" + esc(c.name) + "</strong></td>" +
+      "<td>" + (c.email ? esc(c.email) : "&#8212;") + "</td>" +
+      "<td>" + (c.phone ? esc(c.phone) : "&#8212;") + "</td>" +
+      "<td>" + (c.orderType ? esc(c.orderType) : "&#8212;") + "</td>" +
+      "<td>" + esc(c.type) + "</td>" +
+      "<td>" + (c.notes ? esc(c.notes) : "&#8212;") + "</td>" +
+      "<td>" + fmtDate(c.added) + "</td>" +
+      '<td><div class="reviewcell"><label class="toggle"><input type="checkbox" data-action="toggle" data-idx="' + row.idx + '"' + (c.reviewSent ? " checked" : "") + '><span class="slider"></span></label><span>' + (c.reviewSent ? "Sent" : "Not sent") + "</span></div></td>" +
+      '<td><div class="rowactions">' + askBtn +
+      '<button class="btn small danger" type="button" data-action="delete" data-idx="' + row.idx + '">Delete</button></div></td>' +
+      "</tr>";
+  });
+  body.innerHTML = html;
+  document.getElementById("emptyMsg").classList.toggle("hidden", rows.length > 0);
+  document.getElementById("showingCount").textContent =
+    "Showing " + rows.length + " of " + customers.length + " customers";
+  document.getElementById("reviewHint").classList.toggle("hidden", canAsk);
+  renderStats();
+}
+
+/* ---------- CSV ---------- */
+function csvEscape(v) {
+  v = String(v == null ? "" : v);
+  if (/[",\n]/.test(v)) { return '"' + v.replace(/"/g, '""') + '"'; }
+  return v;
+}
+function exportCSV() {
+  var lines = ["name,email,phone,order_type,type,notes,added,review_sent"];
+  customers.forEach(function (c) {
+    lines.push([c.name, c.email, c.phone, c.orderType, c.type, c.notes, c.added, c.reviewSent ? "yes" : "no"].map(csvEscape).join(","));
+  });
+  var blob = new Blob([lines.join("\n")], { type: "text/csv" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "2ez-customers.csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+}
+
+/* Small CSV parser that handles quoted fields and commas inside quotes. */
+function parseCSV(text) {
+  var rows = [], row = [], field = "", inQuotes = false, i, ch;
+  text = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  for (i = 0; i < text.length; i++) {
+    ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else { inQuotes = false; }
+      } else { field += ch; }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(field); field = "";
+    } else if (ch === "\n") {
+      row.push(field); field = "";
+      rows.push(row); row = [];
+    } else { field += ch; }
+  }
+  row.push(field);
+  rows.push(row);
+  return rows.filter(function (r) { return r.some(function (v) { return String(v).trim() !== ""; }); });
+}
+
+function importRows(text) {
+  var rows = parseCSV(text);
+  var added = 0;
+  rows.forEach(function (r, n) {
+    var first = String(r[0] || "").trim().toLowerCase();
+    if (n === 0 && (first === "name" || first === "full name")) return; /* header row */
+    var name = String(r[0] || "").trim();
+    if (!name) return;
+    customers.push({
+      name: name,
+      email: String(r[1] || "").trim(),
+      phone: String(r[2] || "").trim(),
+      orderType: String(r[3] || "").trim(),
+      type: normalizeType(r[4]),
+      notes: String(r[5] || "").trim(),
+      added: String(r[6] || "").trim() || todayISO(),
+      reviewSent: /^y(es)?$/i.test(String(r[7] || "").trim()) || /^true$/i.test(String(r[7] || "").trim())
+    });
+    added++;
+  });
+  if (added > 0) { saveCustomers(); renderTable(); }
+  return added;
+}
+
+/* ---------- events ---------- */
+function initApp() {
+  loadData();
+  document.getElementById("googleLink").value = settings.googleLink || "";
+  document.getElementById("facebookLink").value = settings.facebookLink || "";
+  renderTable();
+
+  document.getElementById("saveSettingsBtn").addEventListener("click", function () {
+    settings.googleLink = document.getElementById("googleLink").value.trim();
+    settings.facebookLink = document.getElementById("facebookLink").value.trim();
+    saveSettings();
+    renderTable();
+    var msg = document.getElementById("settingsSaved");
+    msg.textContent = "Saved.";
+    setTimeout(function () { msg.textContent = ""; }, 2500);
+  });
+
+  document.getElementById("addForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = document.getElementById("fName").value.trim();
+    if (!name) return;
+    customers.unshift({
+      name: name,
+      email: document.getElementById("fEmail").value.trim(),
+      phone: document.getElementById("fPhone").value.trim(),
+      orderType: document.getElementById("fOrderType").value,
+      type: document.getElementById("fType").value,
+      notes: document.getElementById("fNotes").value.trim(),
+      added: todayISO(),
+      reviewSent: false
+    });
+    saveCustomers();
+    e.target.reset();
+    document.getElementById("fType").value = "New Customer";
+    renderTable();
+  });
+
+  ["searchBox", "filterOrder", "filterType"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", renderTable);
+    document.getElementById(id).addEventListener("change", renderTable);
+  });
+
+  document.getElementById("custBody").addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.getAttribute("data-action") === "toggle") {
+      var idx = parseInt(t.getAttribute("data-idx"), 10);
+      if (customers[idx]) { customers[idx].reviewSent = t.checked; saveCustomers(); renderTable(); }
+    }
+  });
+  document.getElementById("custBody").addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.getAttribute("data-action") === "delete") {
+      var idx = parseInt(t.getAttribute("data-idx"), 10);
+      var c = customers[idx];
+      if (c && window.confirm("Remove " + c.name + " from the customer book?")) {
+        customers.splice(idx, 1);
+        saveCustomers();
+        renderTable();
+      }
+    }
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", exportCSV);
+
+  document.getElementById("clearBtn").addEventListener("click", function () {
+    if (customers.length === 0) return;
+    if (window.confirm("Remove ALL customers from the book? Export a CSV first if you need a backup.")) {
+      customers = [];
+      saveCustomers();
+      renderTable();
+    }
+  });
+
+  document.getElementById("importTextBtn").addEventListener("click", function () {
+    var n = importRows(document.getElementById("importText").value);
+    document.getElementById("importMsg").textContent = n > 0 ? ("Imported " + n + " customer" + (n === 1 ? "" : "s") + ".") : "Nothing to import. Check the format.";
+    if (n > 0) document.getElementById("importText").value = "";
+  });
+
+  document.getElementById("importFile").addEventListener("change", function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var n = importRows(String(reader.result || ""));
+      document.getElementById("importMsg").textContent = n > 0 ? ("Imported " + n + " customer" + (n === 1 ? "" : "s") + ".") : "Nothing imported. Check the file format.";
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+}
+
+/* ---------- gate ---------- */
+function unlock() {
+  document.getElementById("gate").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  initApp();
+}
+document.getElementById("gateForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var val = document.getElementById("gatePass").value;
+  if (val === PAGE_PASSWORD) {
+    try { sessionStorage.setItem(SS_UNLOCKED, "1"); } catch (err) { /* ignore */ }
+    unlock();
+  } else {
+    document.getElementById("gateErr").textContent = "That password did not match. Try again.";
+  }
+});
+try {
+  if (sessionStorage.getItem(SS_UNLOCKED) === "1") { unlock(); }
+} catch (err) { /* sessionStorage blocked; gate stays up */ }
+</script>
+</body>
+</html>
