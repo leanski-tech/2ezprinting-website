@@ -1,0 +1,7 @@
+{
+  "name": "2ezprinting-website",
+  "private": true,
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}

@@ -20,6 +20,7 @@
   .wordmark { font-family: "Anton", sans-serif; font-size: 26px; letter-spacing: 0.03em; color: #fff; text-transform: uppercase; line-height: 1; }
   .brandmeta { font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #F8F4EB; }
   .livedot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #D4FF00; margin-right: 8px; vertical-align: 1px; }
+  .syncstatus { color: #B9AE9C; }
 
   /* title block */
   .titleblock { border-bottom: 2px solid #0A0A0A; }
@@ -116,7 +117,7 @@
         <img class="logo" src="https://www.2ezdtf.com/assets/2ez-logo-new.webp" alt="2EZ Printing" onerror="this.style.display='none'">
         <span class="wordmark">2EZ Printing</span>
       </div>
-      <div class="brandmeta"><span class="livedot"></span>(401) 688-9989 &#9733; Johnston, RI</div>
+      <div class="brandmeta"><span class="livedot"></span>(401) 688-9989 &#9733; Johnston, RI<span id="syncStatus" class="syncstatus"></span></div>
     </div>
   </header>
   <div class="titleblock">
@@ -325,9 +326,81 @@ function loadData() {
 }
 function saveCustomers() {
   try { localStorage.setItem(LS_CUSTOMERS, JSON.stringify(customers)); } catch (e) { /* storage full or blocked */ }
+  scheduleSync();
 }
 function saveSettings() {
   try { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); } catch (e) { /* ignore */ }
+  scheduleSync();
+}
+
+/* ---------- shared sync (Vercel Blob via /api/customers) ----------
+   The book also lives on the server so every staff device sees the
+   same list. localStorage stays the instant, offline fallback:
+   every change saves locally first, then a debounced PUT sends the
+   full state. On unlock, a GET runs and the server copy wins.
+   syncArmed stays false until that first GET settles, so a stale
+   local copy can never overwrite the shared book before it is read.
+   When the backend is unreachable (offline, static preview, file://),
+   everything keeps working from localStorage exactly as before. */
+var API_URL = "/api/customers";
+var syncArmed = false;
+var syncTimer = null;
+
+function setSyncStatus(synced) {
+  var el = document.getElementById("syncStatus");
+  if (el) { el.textContent = synced ? " ★ SYNCED" : " ★ ON THIS DEVICE ONLY"; }
+}
+function scheduleSync() {
+  if (!syncArmed) return;
+  if (syncTimer) { clearTimeout(syncTimer); }
+  syncTimer = setTimeout(pushState, 800);
+}
+function pushState() {
+  syncTimer = null;
+  if (!window.fetch) { setSyncStatus(false); return; }
+  fetch(API_URL, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "x-book-key": PAGE_PASSWORD },
+    body: JSON.stringify({ customers: customers, settings: settings })
+  }).then(function (res) {
+    setSyncStatus(!!res.ok);
+  }).catch(function () { setSyncStatus(false); });
+}
+function initSync() {
+  if (!window.fetch) { syncArmed = true; setSyncStatus(false); return; }
+  fetch(API_URL, { headers: { "x-book-key": PAGE_PASSWORD } })
+    .then(function (res) {
+      if (!res.ok) { throw new Error("sync unavailable"); }
+      return res.json().catch(function () { return null; });
+    })
+    .then(function (data) {
+      syncArmed = true;
+      if (data && (Array.isArray(data.customers) || (data.settings && typeof data.settings === "object"))) {
+        /* Server copy wins over this device's local copy. */
+        if (Array.isArray(data.customers)) { customers = data.customers; }
+        if (data.settings && typeof data.settings === "object") {
+          settings = {
+            googleLink: String(data.settings.googleLink || ""),
+            facebookLink: String(data.settings.facebookLink || "")
+          };
+        }
+        saveCustomers();
+        saveSettings();
+        document.getElementById("googleLink").value = settings.googleLink || "";
+        document.getElementById("facebookLink").value = settings.facebookLink || "";
+        renderTable();
+        setSyncStatus(true);
+      } else {
+        /* Server is reachable but has nothing yet: upload this
+           device's book so the shared copy starts from here. */
+        setSyncStatus(true);
+        scheduleSync();
+      }
+    })
+    .catch(function () {
+      syncArmed = true;
+      setSyncStatus(false);
+    });
 }
 
 /* ---------- helpers ---------- */
@@ -605,6 +678,8 @@ function initApp() {
     reader.readAsText(file);
     e.target.value = "";
   });
+
+  initSync();
 }
 
 /* ---------- gate ---------- */
