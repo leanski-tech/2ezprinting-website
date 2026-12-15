@@ -3,7 +3,12 @@
 
      POST /api/send-promo
      Body (JSON): { subject, message,
-                    recipients: [{ name, email }, ...] }
+                    recipients: [{ name, email }, ...],
+                    flyer: { filename, contentBase64 }  (optional) }
+
+   With a flyer, the picture rides along as a Resend inline
+   attachment (content_id "flyerimg") and shows in the HTML body
+   under the message. JPG/PNG/WebP, at most ~2.5 MB decoded.
 
    Sends ONE individual email per recipient through the Resend
    API (https://api.resend.com/emails), so no customer ever sees
@@ -36,6 +41,9 @@ const RESEND_URL = "https://api.resend.com/emails";
 const FOOTER_TEXT = "2EZ Printing, 767 Hartford Ave, Johnston, RI 02919, (401) 688-9989\nDon't want promo emails? Reply to this email and we'll take you off the list.";
 const MAX_RECIPIENTS = 100;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FLYER_NAME_RE = /\.(jpe?g|png|webp)$/i;
+const FLYER_MAX_BYTES = Math.floor(2.5 * 1024 * 1024);
+const FLYER_IMG_HTML = '<p><img src="cid:flyerimg" alt="2EZ Printing flyer" style="max-width:100%;height:auto"></p>';
 
 function isAuthorized(req) {
   var key = process.env.BOOK_KEY;
@@ -129,6 +137,25 @@ module.exports = async function handler(req, res) {
     }
   }
 
+  /* Optional flyer picture: { filename, contentBase64 }. */
+  var flyer = null;
+  if (body && body.flyer != null) {
+    var fIn = body.flyer || {};
+    var fName = typeof fIn.filename === "string" ? fIn.filename.trim() : "";
+    var fB64 = typeof fIn.contentBase64 === "string" ? fIn.contentBase64.replace(/\s+/g, "") : "";
+    if (!FLYER_NAME_RE.test(fName)) {
+      return sendJson(res, 400, { error: "The flyer picture must be a JPG, PNG or WebP file." });
+    }
+    var fBuf = fB64 ? Buffer.from(fB64, "base64") : Buffer.alloc(0);
+    if (fBuf.length === 0) {
+      return sendJson(res, 400, { error: "The flyer picture could not be read. Try adding it again." });
+    }
+    if (fBuf.length > FLYER_MAX_BYTES) {
+      return sendJson(res, 400, { error: "The flyer picture is too big. Keep it under 2 MB." });
+    }
+    flyer = { filename: fName, contentBase64: fB64 };
+  }
+
   var from = process.env.PROMO_FROM || "2EZ Printing <hello@2ezdtf.com>";
   var replyTo = process.env.PROMO_REPLY_TO || "2ezdtf@gmail.com";
 
@@ -139,8 +166,20 @@ module.exports = async function handler(req, res) {
     var email = String(rec.email).trim();
     var name = String(rec.name || "").trim();
     var text = fillNameToken(message, name) + "\n\n--\n" + FOOTER_TEXT;
-    var html = messageToHtml(fillNameToken(message, name)) +
-      '\n<p style="color:#6B6256; font-size:12px;">' + escHtml(FOOTER_TEXT).replace(/\n/g, "<br>") + "</p>";
+    var html = messageToHtml(fillNameToken(message, name));
+    if (flyer) html += "\n" + FLYER_IMG_HTML;
+    html += '\n<p style="color:#6B6256; font-size:12px;">' + escHtml(FOOTER_TEXT).replace(/\n/g, "<br>") + "</p>";
+    var payload = {
+      from: from,
+      to: [email],
+      reply_to: replyTo,
+      subject: fillNameToken(subject, name),
+      text: text,
+      html: html
+    };
+    if (flyer) {
+      payload.attachments = [{ filename: flyer.filename, content: flyer.contentBase64, content_id: "flyerimg" }];
+    }
     try {
       var resp = await fetch(RESEND_URL, {
         method: "POST",
@@ -148,14 +187,7 @@ module.exports = async function handler(req, res) {
           "Authorization": "Bearer " + apiKey,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({
-          from: from,
-          to: [email],
-          reply_to: replyTo,
-          subject: fillNameToken(subject, name),
-          text: text,
-          html: html
-        })
+        body: JSON.stringify(payload)
       });
       if (resp.ok) {
         sent++;

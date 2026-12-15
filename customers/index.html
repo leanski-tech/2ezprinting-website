@@ -99,6 +99,10 @@
   .promorow .sub { color: #6B6256; font-size: 12.5px; font-weight: 500; }
   .fieldhint { font-size: 12.5px; color: #6B6256; margin-top: 6px; font-weight: 500; }
   .promoresult { margin-top: 12px; font-size: 13.5px; font-weight: 700; color: #D93A07; }
+  .flyerprev { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .flyerprev img { width: 72px; height: 72px; object-fit: cover; border: 2px solid #0A0A0A; background: #fff; }
+  .flyerprev .fname { font-family: "Manrope", sans-serif; font-size: 13px; font-weight: 600; }
+  .flyererr { margin-top: 6px; font-size: 13px; font-weight: 700; color: #D93A07; }
 </style>
 </head>
 <body>
@@ -292,6 +296,17 @@
       <div class="mt">
         <label for="promoMessage">Message</label>
         <textarea id="promoMessage" rows="6" placeholder="Hi {name}, thanks for printing with us..."></textarea>
+      </div>
+      <div class="mt">
+        <label for="promoFlyer">Add a flyer picture (optional)</label>
+        <input type="file" id="promoFlyer" accept="image/jpeg,image/png,image/webp">
+        <div class="fieldhint">JPG, PNG or WebP, up to 2 MB. The picture shows inside the email, under your message.</div>
+        <div class="flyerprev hidden" id="promoFlyerPreview">
+          <img id="promoFlyerThumb" alt="Flyer preview">
+          <span class="fname" id="promoFlyerName"></span>
+          <button class="btn small secondary" id="promoFlyerRemove" type="button">Remove</button>
+        </div>
+        <div class="flyererr" id="promoFlyerMsg"></div>
       </div>
       <div class="actions-row">
         <button class="btn" id="promoSendBtn" type="button">Send Promo Email</button>
@@ -720,6 +735,53 @@ function updatePromoCount() {
   el.textContent = n + " customer" + (n === 1 ? "" : "s") + " will get this email";
 }
 
+/* The flyer picture picked on the page, held as
+   { filename, contentBase64 } until the promo is sent. */
+var promoFlyer = null;
+var PROMO_FLYER_MAX_BYTES = 2 * 1024 * 1024;
+
+function clearPromoFlyer() {
+  promoFlyer = null;
+  var input = document.getElementById("promoFlyer");
+  if (input) input.value = "";
+  document.getElementById("promoFlyerPreview").classList.add("hidden");
+  document.getElementById("promoFlyerThumb").removeAttribute("src");
+  document.getElementById("promoFlyerName").textContent = "";
+  document.getElementById("promoFlyerMsg").textContent = "";
+}
+
+function onPromoFlyerChange() {
+  var input = document.getElementById("promoFlyer");
+  var msg = document.getElementById("promoFlyerMsg");
+  var file = input.files && input.files[0];
+  if (!file) { clearPromoFlyer(); return; }
+  if (file.size > PROMO_FLYER_MAX_BYTES) {
+    clearPromoFlyer();
+    msg.textContent = "That picture is too big (" + (file.size / (1024 * 1024)).toFixed(1) + " MB). Pick one under 2 MB.";
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function () {
+    var dataUrl = String(reader.result || "");
+    var comma = dataUrl.indexOf(",");
+    if (comma < 0) {
+      clearPromoFlyer();
+      msg.textContent = "Could not read that picture. Try a different file.";
+      return;
+    }
+    promoFlyer = { filename: file.name, contentBase64: dataUrl.substring(comma + 1) };
+    document.getElementById("promoFlyerThumb").src = dataUrl;
+    document.getElementById("promoFlyerName").textContent = file.name;
+    document.getElementById("promoFlyerPreview").classList.remove("hidden");
+    msg.textContent = "";
+  };
+  reader.onerror = function () {
+    clearPromoFlyer();
+    msg.textContent = "Could not read that picture. Try a different file.";
+  };
+  reader.readAsDataURL(file);
+}
+
 function sendPromo() {
   var result = document.getElementById("promoResult");
   var subject = document.getElementById("promoSubject").value.trim();
@@ -728,7 +790,12 @@ function sendPromo() {
   if (recipients.length === 0) { result.textContent = "Pick at least one customer first."; return; }
   if (!subject) { result.textContent = "Add a subject line first."; return; }
   if (!message) { result.textContent = "Write the message first."; return; }
-  if (!window.confirm("Send this promo to " + recipients.length + " customer" + (recipients.length === 1 ? "" : "s") + "?\n\nSubject: " + subject)) return;
+  var confirmText = "Send this promo to " + recipients.length + " customer" + (recipients.length === 1 ? "" : "s") + "?\n\nSubject: " + subject;
+  if (promoFlyer) confirmText += "\n\nWith the flyer picture attached: " + promoFlyer.filename;
+  if (!window.confirm(confirmText)) return;
+
+  var payload = { subject: subject, message: message, recipients: recipients };
+  if (promoFlyer) payload.flyer = promoFlyer;
 
   var btn = document.getElementById("promoSendBtn");
   btn.disabled = true;
@@ -736,7 +803,7 @@ function sendPromo() {
   fetch(PROMO_API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-book-key": PAGE_PASSWORD },
-    body: JSON.stringify({ subject: subject, message: message, recipients: recipients })
+    body: JSON.stringify(payload)
   }).then(function (res) {
     return res.json().catch(function () { return null; }).then(function (data) {
       return { ok: res.ok, data: data };
@@ -750,6 +817,7 @@ function sendPromo() {
       msg += " Could not send to: " + out.data.failed.map(function (f) { return f.email; }).join(", ") + ".";
     }
     result.textContent = msg;
+    clearPromoFlyer();
   }).catch(function () {
     btn.disabled = false;
     result.textContent = "Something went wrong sending. Check your connection and try again.";
@@ -822,6 +890,8 @@ function initApp() {
   document.getElementById("promoGroup").addEventListener("change", renderPromoList);
   document.getElementById("promoList").addEventListener("change", updatePromoCount);
   document.getElementById("promoSendBtn").addEventListener("click", sendPromo);
+  document.getElementById("promoFlyer").addEventListener("change", onPromoFlyerChange);
+  document.getElementById("promoFlyerRemove").addEventListener("click", clearPromoFlyer);
 
   document.getElementById("exportBtn").addEventListener("click", exportCSV);
 
