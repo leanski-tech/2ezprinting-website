@@ -90,6 +90,15 @@
   .filelbl { display: inline-block; }
   input[type="file"] { font-size: 13px; font-family: "Manrope", sans-serif; }
   .showing { font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6256; margin-top: 12px; }
+
+  /* promo email */
+  .promolist { max-height: 220px; overflow-y: auto; border: 2px solid #0A0A0A; background: #fff; padding: 4px 10px; }
+  .promorow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #E8E1D3; font-family: "Manrope", sans-serif; font-size: 13.5px; font-weight: 600; letter-spacing: normal; text-transform: none; margin-bottom: 0; cursor: pointer; color: #0A0A0A; }
+  .promorow:last-child { border-bottom: none; }
+  .promorow input[type="checkbox"] { width: 16px; height: 16px; flex: none; accent-color: #FF4D14; }
+  .promorow .sub { color: #6B6256; font-size: 12.5px; font-weight: 500; }
+  .fieldhint { font-size: 12.5px; color: #6B6256; margin-top: 6px; font-weight: 500; }
+  .promoresult { margin-top: 12px; font-size: 13.5px; font-weight: 700; color: #D93A07; }
 </style>
 </head>
 <body>
@@ -264,6 +273,32 @@
       <div class="showing" id="showingCount"></div>
     </section>
 
+    <!-- Promo email -->
+    <section class="card">
+      <div class="spec"><b>No. 04</b> / Promo Email</div>
+      <h2>Send Promo Email</h2>
+      <p style="font-size:13.5px; color:#5b6675; margin-bottom:10px;">Send a special offer to your customers. Every customer gets their own copy, so nobody sees anyone else&#8217;s email address. Only customers with an email on file are listed.</p>
+      <div>
+        <label for="promoGroup">Send To</label>
+        <select id="promoGroup"></select>
+      </div>
+      <div id="promoList" class="promolist mt"></div>
+      <div class="showing" id="promoCount"></div>
+      <div class="mt">
+        <label for="promoSubject">Subject</label>
+        <input type="text" id="promoSubject" placeholder="e.g. This week only: 20% off gang sheets">
+        <div class="fieldhint">Tip: type {name} in the subject or the message and it is replaced with each customer&#8217;s first name.</div>
+      </div>
+      <div class="mt">
+        <label for="promoMessage">Message</label>
+        <textarea id="promoMessage" rows="6" placeholder="Hi {name}, thanks for printing with us..."></textarea>
+      </div>
+      <div class="actions-row">
+        <button class="btn" id="promoSendBtn" type="button">Send Promo Email</button>
+      </div>
+      <div class="promoresult" id="promoResult"></div>
+    </section>
+
   </div>
 </div>
 
@@ -327,6 +362,7 @@ function loadData() {
 function saveCustomers() {
   try { localStorage.setItem(LS_CUSTOMERS, JSON.stringify(customers)); } catch (e) { /* storage full or blocked */ }
   scheduleSync();
+  renderPromoPicker();
 }
 function saveSettings() {
   try { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); } catch (e) { /* ignore */ }
@@ -588,6 +624,138 @@ function importRows(text) {
   return added;
 }
 
+/* ---------- promo email ---------- */
+var PROMO_API_URL = "/api/send-promo";
+
+/* Customers that can receive a promo: email on file, one entry
+   per email address (first one wins on duplicates). */
+function promoCustomersWithEmail() {
+  var seen = {};
+  var list = [];
+  customers.forEach(function (c) {
+    var email = String(c.email || "").trim();
+    if (!email) return;
+    var key = email.toLowerCase();
+    if (seen[key]) return;
+    seen[key] = true;
+    list.push(c);
+  });
+  return list;
+}
+
+function renderPromoGroups() {
+  var sel = document.getElementById("promoGroup");
+  if (!sel) return;
+  var current = sel.value || "all";
+  var orderTypes = [], types = [];
+  promoCustomersWithEmail().forEach(function (c) {
+    if (c.orderType && orderTypes.indexOf(c.orderType) === -1) orderTypes.push(c.orderType);
+    var t = c.type || "New Customer";
+    if (types.indexOf(t) === -1) types.push(t);
+  });
+  var html = '<option value="all">All customers with an email</option>';
+  orderTypes.forEach(function (ot) {
+    html += '<option value="order:' + esc(ot) + '">By order type: ' + esc(ot) + "</option>";
+  });
+  types.forEach(function (t) {
+    html += '<option value="type:' + esc(t) + '">By customer type: ' + esc(t) + "</option>";
+  });
+  sel.innerHTML = html;
+  var found = false;
+  for (var i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].value === current) { found = true; break; }
+  }
+  sel.value = found ? current : "all";
+}
+
+function promoGroupMatches(c) {
+  var g = document.getElementById("promoGroup").value || "all";
+  if (g === "all") return true;
+  if (g.indexOf("order:") === 0) return (c.orderType || "") === g.substring(6);
+  if (g.indexOf("type:") === 0) return (c.type || "New Customer") === g.substring(5);
+  return true;
+}
+
+function renderPromoList() {
+  var box = document.getElementById("promoList");
+  if (!box) return;
+  var list = promoCustomersWithEmail().filter(promoGroupMatches);
+  if (list.length === 0) {
+    box.innerHTML = '<div class="empty">No customers with an email in this group yet.</div>';
+  } else {
+    var html = "";
+    list.forEach(function (c) {
+      html += '<label class="promorow"><input type="checkbox" class="promoCheck" data-name="' + esc(c.name || "") + '" data-email="' + esc(c.email) + '" checked>' +
+        "<span><strong>" + esc(c.name) + '</strong> <span class="sub">' + esc(c.email) + "</span></span></label>";
+    });
+    box.innerHTML = html;
+  }
+  updatePromoCount();
+}
+
+function renderPromoPicker() {
+  if (!document.getElementById("promoGroup")) return;
+  renderPromoGroups();
+  renderPromoList();
+}
+
+function getPromoRecipients() {
+  var out = [];
+  var boxes = document.querySelectorAll(".promoCheck");
+  for (var i = 0; i < boxes.length; i++) {
+    if (boxes[i].checked) {
+      out.push({
+        name: boxes[i].getAttribute("data-name") || "",
+        email: boxes[i].getAttribute("data-email") || ""
+      });
+    }
+  }
+  return out;
+}
+
+function updatePromoCount() {
+  var el = document.getElementById("promoCount");
+  if (!el) return;
+  var n = getPromoRecipients().length;
+  el.textContent = n + " customer" + (n === 1 ? "" : "s") + " will get this email";
+}
+
+function sendPromo() {
+  var result = document.getElementById("promoResult");
+  var subject = document.getElementById("promoSubject").value.trim();
+  var message = document.getElementById("promoMessage").value.trim();
+  var recipients = getPromoRecipients();
+  if (recipients.length === 0) { result.textContent = "Pick at least one customer first."; return; }
+  if (!subject) { result.textContent = "Add a subject line first."; return; }
+  if (!message) { result.textContent = "Write the message first."; return; }
+  if (!window.confirm("Send this promo to " + recipients.length + " customer" + (recipients.length === 1 ? "" : "s") + "?\n\nSubject: " + subject)) return;
+
+  var btn = document.getElementById("promoSendBtn");
+  btn.disabled = true;
+  result.textContent = "Sending...";
+  fetch(PROMO_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-book-key": PAGE_PASSWORD },
+    body: JSON.stringify({ subject: subject, message: message, recipients: recipients })
+  }).then(function (res) {
+    return res.json().catch(function () { return null; }).then(function (data) {
+      return { ok: res.ok, data: data };
+    });
+  }).then(function (out) {
+    btn.disabled = false;
+    if (!out.data) { result.textContent = "Something went wrong sending. Try again."; return; }
+    if (!out.ok) { result.textContent = out.data.error || "Something went wrong sending. Try again."; return; }
+    var msg = "Sent to " + out.data.sent + " customer" + (out.data.sent === 1 ? "" : "s") + ".";
+    if (out.data.failed && out.data.failed.length) {
+      msg += " Could not send to: " + out.data.failed.map(function (f) { return f.email; }).join(", ") + ".";
+    }
+    result.textContent = msg;
+  }).catch(function () {
+    btn.disabled = false;
+    result.textContent = "Something went wrong sending. Check your connection and try again.";
+  });
+}
+
 /* ---------- events ---------- */
 function initApp() {
   loadData();
@@ -649,6 +817,11 @@ function initApp() {
       }
     }
   });
+
+  renderPromoPicker();
+  document.getElementById("promoGroup").addEventListener("change", renderPromoList);
+  document.getElementById("promoList").addEventListener("change", updatePromoCount);
+  document.getElementById("promoSendBtn").addEventListener("click", sendPromo);
 
   document.getElementById("exportBtn").addEventListener("click", exportCSV);
 
