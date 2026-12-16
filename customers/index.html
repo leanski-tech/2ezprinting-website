@@ -99,10 +99,6 @@
   .promorow .sub { color: #6B6256; font-size: 12.5px; font-weight: 500; }
   .fieldhint { font-size: 12.5px; color: #6B6256; margin-top: 6px; font-weight: 500; }
   .promoresult { margin-top: 12px; font-size: 13.5px; font-weight: 700; color: #D93A07; }
-  .flyerprev { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-  .flyerprev img { width: 72px; height: 72px; object-fit: cover; border: 2px solid #0A0A0A; background: #fff; }
-  .flyerprev .fname { font-family: "Manrope", sans-serif; font-size: 13px; font-weight: 600; }
-  .flyererr { margin-top: 6px; font-size: 13px; font-weight: 700; color: #D93A07; }
 </style>
 </head>
 <body>
@@ -281,7 +277,7 @@
     <section class="card">
       <div class="spec"><b>No. 04</b> / Promo Email</div>
       <h2>Send Promo Email</h2>
-      <p style="font-size:13.5px; color:#5b6675; margin-bottom:10px;">Send a special offer to your customers. Every customer gets their own copy, so nobody sees anyone else&#8217;s email address. Only customers with an email on file are listed.</p>
+      <p style="font-size:13.5px; color:#5b6675; margin-bottom:10px;">Send a special offer to your customers through your own Gmail. The customers are filled in privately (BCC), so nobody sees anyone else&#8217;s email address. Only customers with an email on file are listed.</p>
       <div>
         <label for="promoGroup">Send To</label>
         <select id="promoGroup"></select>
@@ -291,25 +287,14 @@
       <div class="mt">
         <label for="promoSubject">Subject</label>
         <input type="text" id="promoSubject" placeholder="e.g. This week only: 20% off gang sheets">
-        <div class="fieldhint">Tip: type {name} in the subject or the message and it is replaced with each customer&#8217;s first name.</div>
       </div>
       <div class="mt">
         <label for="promoMessage">Message</label>
-        <textarea id="promoMessage" rows="6" placeholder="Hi {name}, thanks for printing with us..."></textarea>
-      </div>
-      <div class="mt">
-        <label for="promoFlyer">Add a flyer picture (optional)</label>
-        <input type="file" id="promoFlyer" accept="image/jpeg,image/png,image/webp">
-        <div class="fieldhint">JPG, PNG or WebP, up to 2 MB. The picture shows inside the email, under your message.</div>
-        <div class="flyerprev hidden" id="promoFlyerPreview">
-          <img id="promoFlyerThumb" alt="Flyer preview">
-          <span class="fname" id="promoFlyerName"></span>
-          <button class="btn small secondary" id="promoFlyerRemove" type="button">Remove</button>
-        </div>
-        <div class="flyererr" id="promoFlyerMsg"></div>
+        <textarea id="promoMessage" rows="6" placeholder="Hi, thanks for printing with us..."></textarea>
+        <div class="fieldhint">This goes to all picked customers at once through your Gmail. To add a flyer, attach it in Gmail before you send.</div>
       </div>
       <div class="actions-row">
-        <button class="btn" id="promoSendBtn" type="button">Send Promo Email</button>
+        <button class="btn" id="promoSendBtn" type="button">Open in Gmail to Send</button>
       </div>
       <div class="promoresult" id="promoResult"></div>
     </section>
@@ -640,7 +625,6 @@ function importRows(text) {
 }
 
 /* ---------- promo email ---------- */
-var PROMO_API_URL = "/api/send-promo";
 
 /* Customers that can receive a promo: email on file, one entry
    per email address (first one wins on duplicates). */
@@ -735,51 +719,18 @@ function updatePromoCount() {
   el.textContent = n + " customer" + (n === 1 ? "" : "s") + " will get this email";
 }
 
-/* The flyer picture picked on the page, held as
-   { filename, contentBase64 } until the promo is sent. */
-var promoFlyer = null;
-var PROMO_FLYER_MAX_BYTES = 2 * 1024 * 1024;
+/* Build the Gmail compose link for the picked customers. Everyone
+   goes in BCC, so customers never see each other's addresses. */
+var PROMO_FOOTER = "2EZ Printing, 767 Hartford Ave, Johnston, RI 02919, (401) 688-9989\nReply to this email and we will take you off the list.";
+var PROMO_URL_WARN_LENGTH = 6000;
 
-function clearPromoFlyer() {
-  promoFlyer = null;
-  var input = document.getElementById("promoFlyer");
-  if (input) input.value = "";
-  document.getElementById("promoFlyerPreview").classList.add("hidden");
-  document.getElementById("promoFlyerThumb").removeAttribute("src");
-  document.getElementById("promoFlyerName").textContent = "";
-  document.getElementById("promoFlyerMsg").textContent = "";
-}
-
-function onPromoFlyerChange() {
-  var input = document.getElementById("promoFlyer");
-  var msg = document.getElementById("promoFlyerMsg");
-  var file = input.files && input.files[0];
-  if (!file) { clearPromoFlyer(); return; }
-  if (file.size > PROMO_FLYER_MAX_BYTES) {
-    clearPromoFlyer();
-    msg.textContent = "That picture is too big (" + (file.size / (1024 * 1024)).toFixed(1) + " MB). Pick one under 2 MB.";
-    return;
-  }
-  var reader = new FileReader();
-  reader.onload = function () {
-    var dataUrl = String(reader.result || "");
-    var comma = dataUrl.indexOf(",");
-    if (comma < 0) {
-      clearPromoFlyer();
-      msg.textContent = "Could not read that picture. Try a different file.";
-      return;
-    }
-    promoFlyer = { filename: file.name, contentBase64: dataUrl.substring(comma + 1) };
-    document.getElementById("promoFlyerThumb").src = dataUrl;
-    document.getElementById("promoFlyerName").textContent = file.name;
-    document.getElementById("promoFlyerPreview").classList.remove("hidden");
-    msg.textContent = "";
-  };
-  reader.onerror = function () {
-    clearPromoFlyer();
-    msg.textContent = "Could not read that picture. Try a different file.";
-  };
-  reader.readAsDataURL(file);
+function buildGmailPromoUrl(recipients, subject, message) {
+  var bcc = recipients.map(function (r) { return r.email; }).join(",");
+  var body = message + "\n\n" + PROMO_FOOTER;
+  return "https://mail.google.com/mail/?view=cm&fs=1" +
+    "&bcc=" + encodeURIComponent(bcc) +
+    "&su=" + encodeURIComponent(subject) +
+    "&body=" + encodeURIComponent(body);
 }
 
 function sendPromo() {
@@ -790,38 +741,16 @@ function sendPromo() {
   if (recipients.length === 0) { result.textContent = "Pick at least one customer first."; return; }
   if (!subject) { result.textContent = "Add a subject line first."; return; }
   if (!message) { result.textContent = "Write the message first."; return; }
-  var confirmText = "Send this promo to " + recipients.length + " customer" + (recipients.length === 1 ? "" : "s") + "?\n\nSubject: " + subject;
-  if (promoFlyer) confirmText += "\n\nWith the flyer picture attached: " + promoFlyer.filename;
+  var confirmText = "Open this promo in Gmail for " + recipients.length + " customer" + (recipients.length === 1 ? "" : "s") + "?\n\nSubject: " + subject;
   if (!window.confirm(confirmText)) return;
 
-  var payload = { subject: subject, message: message, recipients: recipients };
-  if (promoFlyer) payload.flyer = promoFlyer;
-
-  var btn = document.getElementById("promoSendBtn");
-  btn.disabled = true;
-  result.textContent = "Sending...";
-  fetch(PROMO_API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-book-key": PAGE_PASSWORD },
-    body: JSON.stringify(payload)
-  }).then(function (res) {
-    return res.json().catch(function () { return null; }).then(function (data) {
-      return { ok: res.ok, data: data };
-    });
-  }).then(function (out) {
-    btn.disabled = false;
-    if (!out.data) { result.textContent = "Something went wrong sending. Try again."; return; }
-    if (!out.ok) { result.textContent = out.data.error || "Something went wrong sending. Try again."; return; }
-    var msg = "Sent to " + out.data.sent + " customer" + (out.data.sent === 1 ? "" : "s") + ".";
-    if (out.data.failed && out.data.failed.length) {
-      msg += " Could not send to: " + out.data.failed.map(function (f) { return f.email; }).join(", ") + ".";
-    }
-    result.textContent = msg;
-    clearPromoFlyer();
-  }).catch(function () {
-    btn.disabled = false;
-    result.textContent = "Something went wrong sending. Check your connection and try again.";
-  });
+  var url = buildGmailPromoUrl(recipients, subject, message);
+  window.open(url, "_blank");
+  var msg = "Gmail opened with " + recipients.length + " customer" + (recipients.length === 1 ? "" : "s") + " filled in privately (BCC). Press Send in Gmail when it looks right.";
+  if (url.length > PROMO_URL_WARN_LENGTH) {
+    msg += " Heads up: that message is very long, so part of it may get cut on the way to Gmail. Finish it in Gmail before you send.";
+  }
+  result.textContent = msg;
 }
 
 /* ---------- events ---------- */
@@ -890,8 +819,6 @@ function initApp() {
   document.getElementById("promoGroup").addEventListener("change", renderPromoList);
   document.getElementById("promoList").addEventListener("change", updatePromoCount);
   document.getElementById("promoSendBtn").addEventListener("click", sendPromo);
-  document.getElementById("promoFlyer").addEventListener("change", onPromoFlyerChange);
-  document.getElementById("promoFlyerRemove").addEventListener("click", clearPromoFlyer);
 
   document.getElementById("exportBtn").addEventListener("click", exportCSV);
 
